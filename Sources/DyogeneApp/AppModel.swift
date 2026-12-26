@@ -149,6 +149,8 @@ final class AppModel {
         if advisedFolders.isEmpty {
             advisedFolders = AccessAdvice.folders(home: NSHomeDirectory(), tree: nil, access: access)
         }
+        // The demo shows none of this Mac's apps.
+        guard !isDemo else { return }
         let known = Set(advisedFolders.map(\.path))
         advisedFolders += (UserDefaults.standard.stringArray(forKey: "advisedFolders") ?? [])
             .filter { !known.contains($0) && FileManager.default.fileExists(atPath: $0) }

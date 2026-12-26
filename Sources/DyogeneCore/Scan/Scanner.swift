@@ -166,8 +166,12 @@ public struct Scanner: Sendable {
         case .success(let read): entries = read
         case .failure(.cannotOpen(let code)):
             // EPERM is macOS protecting the folder; plain file permissions answer EACCES.
-            folder.flags.insert(code == EPERM && context.options.refusalsCanBeLifted ? .needsAccess : .unreadable)
-            folder.lastUsed = modified
+            if code == EPERM && context.options.refusalsCanBeLifted {
+                folder.flags.insert(.needsAccess)
+                folder.lastUsed = modified
+            } else {
+                folder.flags.insert(.unreadable)
+            }
             return folder
         }
 
