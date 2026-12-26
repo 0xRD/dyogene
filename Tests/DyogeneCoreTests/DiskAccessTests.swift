@@ -77,6 +77,10 @@ import Testing
         #expect(advised.map(\.path) == [home + "/Library/Containers/com.docker.docker", home + "/Library/Mail", home + "/.Trash"])
         #expect(advised.first?.size == 9_000_000_000)
 
+        // Nor does a scan of some other folder: the list of an earlier one must be kept.
+        #expect(AccessAdvice.measures(tree, home: home))
+        #expect(!AccessAdvice.measures(TreeBuilder.build(root: folder("Movies"), rootPath: home + "/Movies", scannedAt: Date()), home: home))
+
         // A scan that could not look inside says nothing about sizes.
         let blind = AccessAdvice.folders(home: home, tree: tree, access: .none, exists: { $0.hasSuffix("Mail") })
         #expect(blind == [AccessAdvice.Folder(path: home + "/Library/Mail", title: "Mail", size: nil)])

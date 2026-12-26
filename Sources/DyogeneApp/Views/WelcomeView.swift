@@ -82,7 +82,7 @@ struct WelcomeView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(model.protection == .perFolder ? "For a fuller picture, allow a few folders" : "For the full picture, allow Full Disk Access")
                                     .font(.system(size: 13, weight: .semibold))
-                                Text("Without it, folders macOS protects (Mail, Messages, other apps' data) are skipped and counted as not seen. You can add it any time.")
+                                Text("Without \(model.protection == .perFolder ? "them" : "it"), what macOS protects (Mail, Messages, other apps' data) is counted as not seen. You can do it any time.")
                                     .font(.system(size: 12))
                                     .foregroundStyle(Color.inkSecondary)
                                 AccessButton(title: model.protection == .perFolder ? "Choose Folders" : "Open Privacy Settings", model: model)

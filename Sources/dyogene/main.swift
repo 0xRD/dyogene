@@ -81,6 +81,12 @@ func loadTree(_ arguments: Arguments, path: String? = nil) async -> (tree: FileT
     }
 }
 
+/// The demo names no folder of the real Mac.
+func access(_ arguments: Arguments) -> DiskAccess {
+    let access = DiskAccess.current()
+    return arguments.flags.contains("--demo") && !access.isFull ? .none : access
+}
+
 func printText(_ entries: [Report.Entry]) {
     for entry in entries {
         let size = entry.sizeText.padding(toLength: 10, withPad: " ", startingAt: 0)
@@ -101,11 +107,11 @@ let text = arguments.flags.contains("--text")
 switch arguments.command {
 case "report":
     let (tree, home, volume) = await loadTree(arguments)
-    print(Report.json(Report.full(tree: tree, volume: volume, access: .current(), home: home, now: now)))
+    print(Report.json(Report.full(tree: tree, volume: volume, access: access(arguments), home: home, now: now)))
 
 case "summary":
     let (tree, _, volume) = await loadTree(arguments)
-    print(Report.json(Report.summary(of: tree, volume: volume, access: .current(), now: now)))
+    print(Report.json(Report.summary(of: tree, volume: volume, access: access(arguments), now: now)))
 
 case "top":
     let (tree, _, _) = await loadTree(arguments)

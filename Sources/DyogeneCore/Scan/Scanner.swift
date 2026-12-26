@@ -42,8 +42,9 @@ public struct ScanOptions: Sendable {
     public var exclusions: [String] = []
     /// Absolute paths macOS guards behind a permission prompt; skipped and marked `needsAccess`.
     public var protected: [String] = []
-    /// With Full Disk Access, a folder macOS still refuses is one no setting opens.
-    public var hasFullAccess: Bool
+    /// Whether the user could still open a folder macOS refuses: folder by folder, and not with
+    /// Full Disk Access, which leaves only those no setting opens.
+    public var refusalsCanBeLifted: Bool
 
     /// `protectedSkips` defaults to the usual protected folders when they could block on a
     /// permission prompt: without Full Disk Access, before macOS 27.3. Later versions refuse at
@@ -52,7 +53,7 @@ public struct ScanOptions: Sendable {
                 access: DiskAccess = .current(), model: ProtectionModel = .current) {
         let root = (root as NSString).standardizingPath
         self.root = root
-        self.hasFullAccess = access.isFull
+        self.refusalsCanBeLifted = model == .perFolder && !access.isFull
         let protected = protectedSkips
             ?? (access.isFull || model == .perFolder ? [] : ScanOptions.protectedFolders(home: NSHomeDirectory()))
         // Scanning the data volume ("Whole Mac") sees /Users/... as /System/Volumes/Data/Users/...:
@@ -165,7 +166,7 @@ public struct Scanner: Sendable {
         case .success(let read): entries = read
         case .failure(.cannotOpen(let code)):
             // EPERM is macOS protecting the folder; plain file permissions answer EACCES.
-            folder.flags.insert(code == EPERM && !context.options.hasFullAccess ? .needsAccess : .unreadable)
+            folder.flags.insert(code == EPERM && context.options.refusalsCanBeLifted ? .needsAccess : .unreadable)
             folder.lastUsed = modified
             return folder
         }

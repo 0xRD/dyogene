@@ -25,6 +25,11 @@ if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
     exit 1
 fi
 
+if ! grep -qF "New in $version" docs/RELEASE_NOTES.md; then
+    print -u2 "release: write what is new in $version in docs/RELEASE_NOTES.md first"
+    exit 1
+fi
+
 scripts/check.sh
 scripts/build-app.sh
 

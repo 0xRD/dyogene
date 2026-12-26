@@ -140,18 +140,25 @@ final class AppModel {
 
     private func adviseFolders() {
         guard protection == .perFolder else { return }
-        if access.isFull || advisedFolders.isEmpty {
-            advisedFolders = AccessAdvice.folders(home: NSHomeDirectory(), tree: isDemo ? nil : tree, access: access)
-        }
-        // Folders named after a full scan stay on the list once that access is gone.
-        let named = UserDefaults.standard.stringArray(forKey: "advisedFolders") ?? []
-        if access.isFull && tree != nil && !isDemo {
+        if hasMeasuredAdvice {
+            advisedFolders = AccessAdvice.folders(home: NSHomeDirectory(), tree: tree, access: access)
+            // Kept, so these folders stay on the list once the full access is gone.
             UserDefaults.standard.set(advisedFolders.map(\.path), forKey: "advisedFolders")
-        } else {
-            let known = Set(advisedFolders.map(\.path))
-            advisedFolders += named.filter { !known.contains($0) && FileManager.default.fileExists(atPath: $0) }
-                .map { AccessAdvice.Folder(path: $0, title: ($0 as NSString).lastPathComponent, size: nil) }
+            return
         }
+        if advisedFolders.isEmpty {
+            advisedFolders = AccessAdvice.folders(home: NSHomeDirectory(), tree: nil, access: access)
+        }
+        let known = Set(advisedFolders.map(\.path))
+        advisedFolders += (UserDefaults.standard.stringArray(forKey: "advisedFolders") ?? [])
+            .filter { !known.contains($0) && FileManager.default.fileExists(atPath: $0) }
+            .map { AccessAdvice.Folder(path: $0, title: ($0 as NSString).lastPathComponent, size: nil) }
+    }
+
+    /// The scan on screen saw the protected folders, so it says which ones are heavy.
+    private var hasMeasuredAdvice: Bool {
+        guard access.isFull, !isDemo, let tree else { return false }
+        return AccessAdvice.measures(tree, home: NSHomeDirectory())
     }
 
     // MARK: Scanning

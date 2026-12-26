@@ -2,9 +2,10 @@ import AppKit
 import DyogeneCore
 import SwiftUI
 
-/// macOS 27.3 and later: helps the user swap Full Disk Access for the few folders Dyogène can
-/// use, or allow those folders in the first place. macOS has no call to change an access, so
-/// this window names the folders and opens the right settings; the user does the rest.
+/// What Dyogène may open, and how to change it on this version of macOS. From 27.3, it helps the
+/// user swap Full Disk Access for the few folders Dyogène can use, or allow those folders in the
+/// first place; before, the only choice is Full Disk Access. macOS has no call to change an
+/// access, so this window opens the right settings and the user does the rest.
 struct AccessGuide: View {
     static let windowID = "access"
 
@@ -14,6 +15,35 @@ struct AccessGuide: View {
     private var hasFullAccess: Bool { model.access.isFull }
 
     var body: some View {
+        Group {
+            if model.protection == .perFolder { perFolder } else { allOrNothing }
+        }
+        .padding(24)
+        .frame(width: 540)
+        .background(Color.canvas)
+        .onAppear { model.refreshAccess() }
+    }
+
+    private var allOrNothing: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text(hasFullAccess ? "Every folder is open to Dyogène" : "For the full picture")
+                .font(Typeface.display(22))
+            Text(hasFullAccess
+                 ? "Dyogène has Full Disk Access. You can take it back at any time: folders macOS protects are then counted as not seen."
+                 : "Folders macOS protects (Mail, Messages, other apps' data) are counted as not seen. On this version of macOS, only Full Disk Access opens them. It is optional.")
+                .font(.system(size: 12.5))
+                .foregroundStyle(Color.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button("Open Privacy Settings") { NSWorkspace.shared.open(DiskAccess.fullAccessSettingsURL) }
+                Spacer()
+                Button("Done") { dismissWindow(id: Self.windowID) }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+
+    private var perFolder: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(hasFullAccess ? "Dyogène can open more than it needs" : "Choose what Dyogène may see")
@@ -51,10 +81,6 @@ struct AccessGuide: View {
                     .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(24)
-        .frame(width: 540)
-        .background(Color.canvas)
-        .onAppear { model.refreshAccess() }
     }
 
     private var folderList: some View {
@@ -86,8 +112,8 @@ struct AccessGuide: View {
                 .padding(.vertical, 7)
                 .padding(.horizontal, 10)
             }
-            if hasFullAccess && model.tree == nil {
-                Text("Scan first to see which ones are really heavy on this Mac.")
+            if hasFullAccess && !model.advisedFolders.contains(where: { $0.size != nil }) {
+                Text("Scan your home folder to see which ones are really heavy on this Mac.")
                     .font(.system(size: 11))
                     .foregroundStyle(Color.inkSecondary)
                     .padding(10)

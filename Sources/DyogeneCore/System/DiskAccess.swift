@@ -120,11 +120,17 @@ public enum AccessAdvice {
     static let worthwhile: UInt64 = 200_000_000
     static let maximumPerApp = 6
 
+    /// Whether a scan covered the places protected folders are in: one of a single folder says
+    /// nothing about them.
+    public static func measures(_ tree: FileTree, home: String) -> Bool {
+        tree.index(ofPath: home + "/Library") != nil
+    }
+
     /// The folders to allow. After a scan that saw them, only those that weigh something, the
     /// largest first; before that, the usual ones that exist.
     public static func folders(home: String, tree: FileTree?, access: DiskAccess,
                                exists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) -> [Folder] {
-        guard let tree, access.isFull, tree.index(ofPath: home + "/Library") != nil else {
+        guard let tree, access.isFull, measures(tree, home: home) else {
             return guardedFolders.map { Folder(path: home + "/" + $0.path, title: $0.title, size: nil) }
                 .filter { exists($0.path) }
         }

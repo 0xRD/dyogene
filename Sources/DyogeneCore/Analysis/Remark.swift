@@ -28,7 +28,7 @@ public struct Remark: Sendable, Equatable {
             return Remark("\(size), and I have only a jar. Hover a tile and I will hold up my lantern.", mood: .calm)
         }
         if node.flags.contains(.needsAccess) {
-            return Remark("A locked door. Allow me this folder in Settings and I will look behind it.", mood: .curious)
+            return Remark("A locked door. My Settings say how to let me look behind it.", mood: .curious)
         }
         if node.flags.contains(.unreadable) {
             return Remark("This one keeps its door shut, even to me.", mood: .curious)
