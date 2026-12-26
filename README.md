@@ -45,8 +45,10 @@ All images come from Dyogène's demo mode: the names and sizes are made up.
 - **100% local.** No network code at all: no updates check, no analytics, no crash reports.
 - **Metadata only.** Dyogène reads names, sizes and dates. It never reads what is inside your
   files, and never downloads files that are only in iCloud.
-- **No helper, no admin rights.** Full Disk Access is optional. Without it, folders macOS
-  protects are skipped and counted as "not seen", instead of popping permission prompts.
+- **No helper, no admin rights, no more access than needed.** Folders macOS protects are
+  counted as "not seen". From macOS 27.3, Dyogène names the few that are worth opening and
+  helps you allow only those; if it already has Full Disk Access, it offers to give it back.
+  On older versions, where that choice does not exist, Full Disk Access is optional.
 - **No accidental removal.** Removing anything happens in a confirmation sheet where Cancel is
   the default, and the confirm button must be held down (1.5 s for the Trash, 2 s to delete
   permanently, 3 s to erase). macOS and your account's standard folders cannot be removed.
@@ -75,8 +77,9 @@ brew install --cask 0xrd/tap/dyogene
 ```
 
 Apple silicon, macOS 15 or later. Dyogène is not notarized (no paid developer account): on first
-launch, allow it in System Settings, Privacy & Security, Open Anyway. For the full picture, add
-it to Full Disk Access in the same place (optional). Until the app has been allowed once, macOS
+launch, allow it in System Settings, Privacy & Security, Open Anyway. For the full picture
+(optional), Settings in Dyogène says what to allow: single folders in Files & Folders from
+macOS 27.3, Full Disk Access before. Until the app has been allowed once, macOS
 also stops the `dyogene` command.
 
 ## Build
@@ -84,7 +87,7 @@ also stops the `dyogene` command.
 macOS 15 or later, Swift 6 (Command Line Tools are enough).
 
 ```bash
-scripts/make-cert.sh     # once: a local signing certificate, so Full Disk Access survives rebuilds
+scripts/make-cert.sh     # once: a local signing certificate, so its permissions survive rebuilds
 scripts/install.sh       # builds and installs /Applications/Dyogene.app
 scripts/test.sh          # tests
 ```

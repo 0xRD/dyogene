@@ -33,22 +33,6 @@ public struct VolumeUsage: Sendable, Codable, Equatable {
     }
 }
 
-/// Whether Dyogène was given Full Disk Access in System Settings. Checked by opening (not
-/// reading) a file only readable with that access.
-public enum FullDiskAccess {
-    public static var isGranted: Bool {
-        let probe = NSHomeDirectory() + "/Library/Application Support/com.apple.TCC/TCC.db"
-        let fd = open(probe, O_RDONLY | O_CLOEXEC)
-        if fd >= 0 {
-            close(fd)
-            return true
-        }
-        return false
-    }
-
-    public static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
-}
-
 /// When a file was last opened, as Spotlight recorded it. Asked one file at a time and only for
 /// what is on screen: it is slower than the file system dates.
 public enum LastUsed {

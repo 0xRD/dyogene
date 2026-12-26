@@ -38,7 +38,7 @@ enum DirectoryReader {
 
     enum Failure: Error { case cannotOpen(Int32) }
 
-    static func read(_ path: String) throws -> [RawEntry] {
+    static func read(_ path: String) throws(Failure) -> [RawEntry] {
         let fd = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
         guard fd >= 0 else { throw Failure.cannotOpen(errno) }
         defer { close(fd) }

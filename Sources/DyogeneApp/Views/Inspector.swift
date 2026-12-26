@@ -150,7 +150,7 @@ struct Inspector: View {
         var lines: [String] = []
         if node.flags.contains(.inCloud) { lines.append("Stored in iCloud: it takes no space on this Mac.") }
         if node.flags.contains(.hardLink) { lines.append("Another name of a file counted elsewhere.") }
-        if node.flags.contains(.needsAccess) { lines.append("Protected by macOS. Allow Full Disk Access to see inside.") }
+        if node.flags.contains(.needsAccess) { lines.append("Protected by macOS. Allow it in Settings, Privacy, to see inside.") }
         if node.flags.contains(.unreadable) { lines.append("Dyogène could not read this folder.") }
         if node.flags.contains(.mountPoint) { lines.append("Another disk is mounted here. Scan it on its own.") }
         if node.flags.contains(.smallGroup) { lines.append("Files too small to list one by one. Show the folder in Finder to see them.") }

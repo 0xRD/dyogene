@@ -8,8 +8,8 @@
 - The scanner tells the kernel never to download iCloud placeholders
   (`IOPOL_MATERIALIZE_DATALESS_FILES_OFF`) and does not list folders that are only in iCloud.
 - Scan results stay in memory. Nothing is written to disk.
-- No helper, no root, no entitlements. Full Disk Access is optional; without it, folders
-  macOS protects are skipped and shown as such instead of triggering permission prompts.
+- No helper, no root, no entitlements. Access to protected folders is optional, and Dyogène
+  asks for the least the system can give (see below). What it cannot open is shown as such.
 - The `dyogene` CLI cannot delete, move or write anything (except selecting a file in Finder
   with `reveal`).
 
@@ -36,10 +36,18 @@ trimmed. Dyogène shows the FileVault, local snapshot and Time Machine status be
 Erase refuses hard-linked files (their other names would keep the content) and iCloud
 placeholders.
 
-## Full Disk Access probe
+## Access to protected folders
 
-Dyogène checks Full Disk Access by opening, and immediately closing without reading,
-`~/Library/Application Support/com.apple.TCC/TCC.db`.
+| macOS | What Dyogène suggests | What a scan does without it |
+| --- | --- | --- |
+| 27.3 and later | Only the protected folders that weigh something, added one by one in Files & Folders. With Full Disk Access already on, it offers to replace it by those folders | Tries each folder; macOS refuses the others at once |
+| Before | Full Disk Access, all or nothing | Skips protected folders, because opening one would raise a prompt |
+
+macOS has no call that says which folders an app may open, so Dyogène looks: it opens, and
+immediately closes without reading, a few places that only Full Disk Access opens
+(`~/Library/Application Support/com.apple.TCC/TCC.db` where it exists, then folders such as
+`~/Library/Mail`), then the folders it suggests. It never changes a permission itself: that
+happens in System Settings, by your hand.
 
 ## Reporting
 

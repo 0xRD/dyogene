@@ -42,7 +42,8 @@ remove quarantine attributes yourself.
 
 1. **One scan for the overview.** Run `dyogene report` (scans the home folder, takes seconds).
    Add `--path DIR` for another folder. It returns JSON with:
-   - `summary`: disk use, how much the scan saw (`notSeenByScan`), `fullDiskAccess`, split by
+   - `summary`: disk use, how much the scan saw (`notSeenByScan`), `fullDiskAccess`,
+     `allowedProtectedFolders` (protected folders it may open one by one), split by
      kind (`byKind`) and by time since last use (`byAge`), largest folders.
    - `largestItems`: heaviest files and packages (apps, libraries).
    - `foldersOfFiles`: folders whose weight is the files directly inside.
@@ -62,8 +63,11 @@ remove quarantine attributes yourself.
 4. **Help them act.** Offer `dyogene reveal PATH` to select an item in Finder, or tell them to
    find it in Dyogène (Hoard or Map), where they can move it to the Trash with a long press.
 5. If `summary.fullDiskAccess` is false and `notSeenByScan` is large, explain that protected
-   folders (Mail, Messages, app containers) were skipped and that granting Full Disk Access to
-   Dyogène in System Settings shows them.
+   folders (Mail, Messages, app containers) were not opened, and that the Dyogène app shows
+   them: its Folder Access window says what to allow. From macOS 27.3 that is a few single
+   folders in System Settings, Files & Folders; do not suggest Full Disk Access there. The
+   command has the permissions of the app it is started from (the terminal, Claude), not those
+   of Dyogène: never suggest widening that app's access just for a report.
 
 ## Output reference
 

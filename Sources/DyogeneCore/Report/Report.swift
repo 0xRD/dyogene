@@ -43,6 +43,8 @@ public enum Report {
         public let files: UInt64
         public let unreadableFolders: Int
         public let fullDiskAccess: Bool
+        /// Protected folders the user allowed one by one (macOS 27.3 and later).
+        public let allowedProtectedFolders: [String]
         public let volume: Volume?
         public let notSeenByScan: String?
         public let byKind: [KindShare]
@@ -87,7 +89,7 @@ public enum Report {
         return entry
     }
 
-    public static func summary(of tree: FileTree, volume: VolumeUsage?, fullDiskAccess: Bool, now: Double) -> Summary {
+    public static func summary(of tree: FileTree, volume: VolumeUsage?, access: DiskAccess, now: Double) -> Summary {
         var kinds: [Kind: UInt64] = [:]
         var ages = [UInt64](repeating: 0, count: 5)
         let limits: [Double] = [30, 182, 365, 3 * 365].map { $0 * Dust.day }
@@ -116,7 +118,8 @@ public enum Report {
         let notSeen = volume.map { Format.bytes($0.used > tree.totalSize ? $0.used - tree.totalSize : 0) }
         return Summary(scannedFolder: tree.rootPath == FileTree.dataVolume ? "/ (whole Mac, data volume)" : tree.rootPath, scannedAt: ISO8601DateFormatter().string(from: tree.scannedAt),
                        scannedSize: Format.bytes(tree.totalSize), scannedBytes: tree.totalSize, files: tree[0].itemCount,
-                       unreadableFolders: tree.unreadableCount, fullDiskAccess: fullDiskAccess, volume: volumeReport,
+                       unreadableFolders: tree.unreadableCount, fullDiskAccess: access.isFull,
+                       allowedProtectedFolders: access.allowedFolders, volume: volumeReport,
                        notSeenByScan: notSeen, byKind: byKind, byAge: byAge,
                        largestFolders: largest.map { entry($0, in: tree, now: now) })
     }
@@ -130,9 +133,9 @@ public enum Report {
         }
     }
 
-    public static func full(tree: FileTree, volume: VolumeUsage?, fullDiskAccess: Bool, home: String, now: Double) -> Full {
+    public static func full(tree: FileTree, volume: VolumeUsage?, access: DiskAccess, home: String, now: Double) -> Full {
         Full(note: privacyNote,
-             summary: summary(of: tree, volume: volume, fullDiskAccess: fullDiskAccess, now: now),
+             summary: summary(of: tree, volume: volume, access: access, now: now),
              largestItems: Hoard.items(in: tree, filter: .init(mode: .items, limit: 25), now: now).map { entry($0, in: tree, now: now) },
              foldersOfFiles: Hoard.items(in: tree, filter: .init(mode: .folders, limit: 15), now: now).map { entry($0, in: tree, now: now) },
              unusedForAYear: Hoard.items(in: tree, filter: .init(mode: .items, unusedFor: 365 * Dust.day, minimumSize: 100_000_000, limit: 25), now: now)

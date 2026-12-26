@@ -21,7 +21,7 @@ public struct NodeFlags: OptionSet, Sendable, Hashable, Codable {
     public static let hardLink = NodeFlags(rawValue: 1 << 7)
     /// Moved to the Trash or deleted from Dyogène since the scan.
     public static let removed = NodeFlags(rawValue: 1 << 8)
-    /// Skipped because macOS protects it: visible only with Full Disk Access.
+    /// Skipped because macOS protects it: visible once the user allows it in System Settings.
     public static let needsAccess = NodeFlags(rawValue: 1 << 9)
 }
 

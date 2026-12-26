@@ -43,7 +43,10 @@ gh release create "$tag" "$archive" --title "Dyogène $version" --notes "$(cat <
 Install with Homebrew: \`brew install --cask 0xrd/tap/dyogene\`, or download the archive below.
 
 Not notarized: on first launch, allow it in System Settings, Privacy & Security, Open Anyway.
-Full Disk Access is optional: without it, folders macOS protects are skipped and counted as not seen.
+Access to protected folders is optional: single folders from macOS 27.3, Full Disk Access before.
+
+$(cat docs/RELEASE_NOTES.md)
+
 No network access, metadata only. See the README and SECURITY.md.
 
 SHA-256 of $(basename "$archive"): $sha

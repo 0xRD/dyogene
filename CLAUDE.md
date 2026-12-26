@@ -18,7 +18,8 @@ Read, in this order: `SPEC.md`, `SECURITY.md`, `docs/DESIGN.md`, `docs/DECISIONS
 2. Never read file contents. Scans use metadata only (`getattrlistbulk`). The only code that
    opens a file for writing is the secure erase, after the user confirmed it.
 3. No third-party dependencies. `Package.swift` must never gain one.
-4. No privileged helper, no entitlements. Full Disk Access is optional and granted by the user.
+4. No privileged helper, no entitlements. Access to protected folders is optional,
+   granted by the user, and asked for as narrowly as the system allows (D8).
 5. Every destructive action goes through `FileRemover`, which re-checks `RemovalPolicy`.
    Destructive buttons are never a single click: hold to confirm, in a sheet where Cancel is
    the default. The CLI has no destructive command.
@@ -41,7 +42,7 @@ Read, in this order: `SPEC.md`, `SECURITY.md`, `docs/DESIGN.md`, `docs/DECISIONS
   in `@Observable` classes owned by the app or the window.
 - `scripts/check.sh`: release build with zero warnings, then tests. Run before each commit.
 - `scripts/build-app.sh` signs with the "Dyogene Local Signing" certificate
-  (`scripts/make-cert.sh`) so Full Disk Access survives rebuilds.
+  (`scripts/make-cert.sh`) so its permissions survive rebuilds.
 - Debug env vars: `DYOGENE_DEMO=1` (demo data), `DYOGENE_SCREEN=map|hoard|suspects`,
   `DYOGENE_APPEARANCE=light|dark`, `DYOGENE_SELECT=<relative path>`, `DYOGENE_SHEET=trash|permanent|secure`.
 - Check UI with `screencapture -o -l <windowid>`.

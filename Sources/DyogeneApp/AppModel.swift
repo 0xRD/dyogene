@@ -93,7 +93,14 @@ final class AppModel {
     private(set) var scanDuration: TimeInterval = 0
     private var scanTask: Task<Void, Never>?
 
-    var fullDiskAccess = FullDiskAccess.isGranted
+    /// What the running macOS lets the user grant: whole disk, or single folders since 27.3.
+    let protection = ProtectionModel.current
+    private(set) var access = DiskAccess.none
+    /// Protected folders worth allowing one by one. Kept, so an access given to one is noticed.
+    private(set) var advisedFolders: [AccessAdvice.Folder] = []
+    /// The user was offered a smaller access and prefers the whole disk: do not ask again.
+    var keepsFullAccess: Bool { didSet { UserDefaults.standard.set(keepsFullAccess, forKey: "keepsFullAccess") } }
+    var canNarrowAccess: Bool { protection == .perFolder && access.isFull }
     var scanRoot: String { didSet { UserDefaults.standard.set(scanRoot, forKey: "scanRoot") } }
     var exclusions: [String] { didSet { UserDefaults.standard.set(exclusions, forKey: "exclusions") } }
     let isDemo: Bool
@@ -113,10 +120,38 @@ final class AppModel {
         isDemo = environment["DYOGENE_DEMO"] == "1"
         scanRoot = UserDefaults.standard.string(forKey: "scanRoot") ?? NSHomeDirectory()
         exclusions = UserDefaults.standard.stringArray(forKey: "exclusions") ?? []
+        keepsFullAccess = UserDefaults.standard.bool(forKey: "keepsFullAccess")
         if let saved = UserDefaults.standard.string(forKey: "lens").flatMap(Lens.init) { lens = saved }
         if let forced = environment["DYOGENE_LENS"].flatMap(Lens.init) { lens = forced }
+        refreshAccess()
         if isDemo { loadDemo() }
         if let screen = environment["DYOGENE_SCREEN"].flatMap(Screen.init) { self.screen = screen }
+    }
+
+    // MARK: Access
+
+    /// Looks again at what macOS lets Dyogène open: the user may have just changed it.
+    func refreshAccess() {
+        let named = UserDefaults.standard.stringArray(forKey: "advisedFolders") ?? []
+        let fresh = DiskAccess.current(model: protection, alsoTry: named)
+        if fresh != access { access = fresh }
+        adviseFolders()
+    }
+
+    private func adviseFolders() {
+        guard protection == .perFolder else { return }
+        if access.isFull || advisedFolders.isEmpty {
+            advisedFolders = AccessAdvice.folders(home: NSHomeDirectory(), tree: isDemo ? nil : tree, access: access)
+        }
+        // Folders named after a full scan stay on the list once that access is gone.
+        let named = UserDefaults.standard.stringArray(forKey: "advisedFolders") ?? []
+        if access.isFull && tree != nil && !isDemo {
+            UserDefaults.standard.set(advisedFolders.map(\.path), forKey: "advisedFolders")
+        } else {
+            let known = Set(advisedFolders.map(\.path))
+            advisedFolders += named.filter { !known.contains($0) && FileManager.default.fileExists(atPath: $0) }
+                .map { AccessAdvice.Folder(path: $0, title: ($0 as NSString).lastPathComponent, size: nil) }
+        }
     }
 
     // MARK: Scanning
@@ -144,8 +179,8 @@ final class AppModel {
             return
         }
         scanTask?.cancel()
-        fullDiskAccess = FullDiskAccess.isGranted
-        let options = ScanOptions(root: scanRoot, exclusions: exclusions)
+        refreshAccess()
+        let options = ScanOptions(root: scanRoot, exclusions: exclusions, access: access, model: protection)
         let progress = ScanProgress()
         let scanner = Scanner(options: options, progress: progress)
         phase = .scanning
@@ -206,6 +241,7 @@ final class AppModel {
         spotlight = [:]
         findingsCache = nil
         phase = .ready
+        adviseFolders()
     }
 
     // MARK: Navigation

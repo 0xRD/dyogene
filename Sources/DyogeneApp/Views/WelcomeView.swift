@@ -74,18 +74,18 @@ struct WelcomeView: View {
                             "No network access. Dyogène reads names, sizes and dates, never what is inside your files.")
                     promise("hand.raised", "Nothing is removed by accident",
                             "Removing anything takes a confirmation and a long press. The Trash comes first.")
-                    if !model.fullDiskAccess {
+                    if model.access == .none {
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: "lock")
                                 .frame(width: 22)
                                 .foregroundStyle(Color.lanternInk)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("For the full picture, allow Full Disk Access")
+                                Text(model.protection == .perFolder ? "For a fuller picture, allow a few folders" : "For the full picture, allow Full Disk Access")
                                     .font(.system(size: 13, weight: .semibold))
                                 Text("Without it, folders macOS protects (Mail, Messages, other apps' data) are skipped and counted as not seen. You can add it any time.")
                                     .font(.system(size: 12))
                                     .foregroundStyle(Color.inkSecondary)
-                                Button("Open Privacy Settings") { NSWorkspace.shared.open(FullDiskAccess.settingsURL) }
+                                AccessButton(title: model.protection == .perFolder ? "Choose Folders" : "Open Privacy Settings", model: model)
                                     .buttonStyle(.link)
                                     .font(.system(size: 12))
                                     .foregroundStyle(Color.lanternInk)

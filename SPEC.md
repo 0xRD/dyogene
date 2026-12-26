@@ -18,13 +18,17 @@ it one click away (reveal in Finder) while making accidental deletion impossible
    - Click selects (inspector), double click or Return zooms in, Escape or Cmd+Up zooms out,
      breadcrumb jumps to any ancestor.
    - Items too small to see are grouped into one "N smaller items" tile.
-   - Folders Dyogène cannot see are shown as such ("needs Full Disk Access", "unreadable",
+   - Folders Dyogène cannot see are shown as such ("needs access", "unreadable",
      "in iCloud", "other volume").
 2. **Hoard.** The 100 heaviest items (files and packages, or folders of files), with filters
    (unused for, kind, minimum size). Each row reveals in Finder in one click.
 3. **Suspects.** Known reclaimable places with what they are, what removing them costs, and a
    risk level.
-4. **Settings.** Scan location, exclusions, Full Disk Access status.
+4. **Settings.** Scan location, exclusions, access to protected folders.
+5. **Folder Access.** What Dyogène may open, the protected folders worth allowing with their
+   size, and the steps for this version of macOS: single folders from 27.3, Full Disk Access
+   before. When it has Full Disk Access on 27.3 or later, it offers to replace it by those
+   folders; "keep it" is one click and is remembered.
 
 A volume gauge shows used space split into what the scan saw and what it did not (system,
 other users, snapshots, protected folders), purgeable space and free space.

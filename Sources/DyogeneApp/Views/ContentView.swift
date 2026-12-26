@@ -19,8 +19,8 @@ struct ContentView: View {
         .overlay(alignment: .bottom) { ToastView(model: model) }
         .onAppear(perform: debugSheet)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            // The user may have just allowed Full Disk Access in System Settings.
-            model.fullDiskAccess = FullDiskAccess.isGranted
+            // The user may have just changed the access in System Settings.
+            model.refreshAccess()
         }
     }
 
@@ -111,16 +111,7 @@ struct Sidebar: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if !model.fullDiskAccess && !model.isDemo {
-                Button {
-                    NSWorkspace.shared.open(FullDiskAccess.settingsURL)
-                } label: {
-                    Label("Some folders are hidden", systemImage: "lock")
-                        .font(.caption)
-                }
-                .buttonStyle(.link)
-                .help("Without Full Disk Access, folders macOS protects (Mail, Messages, app containers) are skipped. Click to open System Settings.")
-            }
+            if !model.isDemo { accessLink }
             Label("Everything stays on this Mac", systemImage: "lock.shield")
                 .font(.caption)
                 .foregroundStyle(Color.inkSecondary)
@@ -128,6 +119,23 @@ struct Sidebar: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private extension Sidebar {
+    /// No access: how to open more. Full access where macOS can do with less: how to narrow it.
+    @ViewBuilder var accessLink: some View {
+        if model.access == .none {
+            AccessButton(title: "Some folders are hidden", model: model)
+                .buttonStyle(.link)
+                .font(.caption)
+                .help("Folders macOS protects (Mail, Messages, app containers) are not measured. Click to allow them.")
+        } else if model.canNarrowAccess && !model.keepsFullAccess {
+            AccessButton(title: "Give Dyogène less access", model: model)
+                .buttonStyle(.link)
+                .font(.caption)
+                .help("This version of macOS can allow a few folders instead of the whole disk.")
+        }
     }
 }
 

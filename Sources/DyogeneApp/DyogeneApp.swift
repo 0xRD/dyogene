@@ -36,6 +36,13 @@ struct DyogeneApp: App {
             }
         }
 
+        Window("Folder Access", id: AccessGuide.windowID) {
+            AccessGuide(model: model)
+                .preferredColorScheme(AppDelegate.forcedScheme)
+        }
+        .windowResizability(.contentSize)
+        .restorationBehavior(.disabled)
+
         Settings {
             SettingsView(model: model)
         }

@@ -9,7 +9,7 @@ struct MapScreen: View {
             VStack(spacing: 0) {
                 if let volume = model.volume, let tree = model.tree, !model.isScanning {
                     VolumeGauge(volume: volume, scanned: tree.totalSize, rootTitle: ScanLocation.title(for: tree.rootPath),
-                                fullDiskAccess: model.fullDiskAccess || model.isDemo)
+                                fullDiskAccess: model.access.isFull || model.isDemo)
                         .padding(.horizontal, 16)
                         .padding(.top, 12)
                 }
@@ -85,7 +85,7 @@ struct VolumeGauge: View {
                 key(Color.inkSecondary.opacity(0.35), "Not seen \(Format.bytes(notSeen))",
                     help: fullDiskAccess
                         ? "macOS itself, other user accounts, local snapshots and folders outside the scan."
-                        : "macOS itself, other user accounts, local snapshots, folders outside the scan, and folders macOS protects (allow Full Disk Access to see them).")
+                        : "macOS itself, other user accounts, local snapshots, folders outside the scan, and folders macOS protects.")
                 key(Color.lantern.opacity(0.35), "Purgeable \(Format.bytes(purgeable))",
                     help: "Space macOS frees by itself when needed (caches, local snapshots).")
                 key(Color.inset, "Free \(Format.bytes(free))", help: "Free right now.")

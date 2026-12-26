@@ -42,13 +42,19 @@ public struct ScanOptions: Sendable {
     public var exclusions: [String] = []
     /// Absolute paths macOS guards behind a permission prompt; skipped and marked `needsAccess`.
     public var protected: [String] = []
+    /// With Full Disk Access, a folder macOS still refuses is one no setting opens.
+    public var hasFullAccess: Bool
 
-    /// `protectedSkips` defaults to the usual protected folders when Full Disk Access is missing:
-    /// opening them would block on a permission prompt or fail anyway.
-    public init(root: String, exclusions: [String] = [], protectedSkips: [String]? = nil) {
+    /// `protectedSkips` defaults to the usual protected folders when they could block on a
+    /// permission prompt: without Full Disk Access, before macOS 27.3. Later versions refuse at
+    /// once, so the folders are tried and the allowed ones are seen.
+    public init(root: String, exclusions: [String] = [], protectedSkips: [String]? = nil,
+                access: DiskAccess = .current(), model: ProtectionModel = .current) {
         let root = (root as NSString).standardizingPath
         self.root = root
-        let protected = protectedSkips ?? (FullDiskAccess.isGranted ? [] : ScanOptions.protectedFolders(home: NSHomeDirectory()))
+        self.hasFullAccess = access.isFull
+        let protected = protectedSkips
+            ?? (access.isFull || model == .perFolder ? [] : ScanOptions.protectedFolders(home: NSHomeDirectory()))
         // Scanning the data volume ("Whole Mac") sees /Users/... as /System/Volumes/Data/Users/...:
         // match both spellings, or protected folders would not be skipped.
         self.exclusions = ScanOptions.withDataVolumeAliases(exclusions.map { ($0 as NSString).standardizingPath }, root: root)
@@ -97,7 +103,7 @@ public struct Scanner: Sendable {
         public var description: String {
             switch self {
             case .notAFolder(let path): "\(path) is not a folder."
-            case .cannotRead(let path): "Dyogène cannot read \(path). Check its permissions or Full Disk Access."
+            case .cannotRead(let path): "Dyogène cannot read \(path). Check its permissions, or allow it in System Settings, Privacy & Security."
             }
         }
     }
@@ -114,7 +120,7 @@ public struct Scanner: Sendable {
         let name = root == "/" ? "/" : (root as NSString).lastPathComponent
         let result = await Scanner.scanFolder(path: root, name: name, modified: 0, parentName: nil, depth: 0, context: context)
         try Task.checkCancellation()
-        if result.flags.contains(.unreadable) { throw Failure.cannotRead(root) }
+        if !result.flags.isDisjoint(with: [.unreadable, .needsAccess]) { throw Failure.cannotRead(root) }
         return TreeBuilder.build(root: result, rootPath: root, scannedAt: Date())
     }
 
@@ -154,8 +160,13 @@ public struct Scanner: Sendable {
         if Task.isCancelled { return folder }
         context.progress.addFolder()
 
-        guard let entries = await readOffThePool(path) else {
-            folder.flags.insert(.unreadable)
+        let entries: [RawEntry]
+        switch await readOffThePool(path) {
+        case .success(let read): entries = read
+        case .failure(.cannotOpen(let code)):
+            // EPERM is macOS protecting the folder; plain file permissions answer EACCES.
+            folder.flags.insert(code == EPERM && !context.options.hasFullAccess ? .needsAccess : .unreadable)
+            folder.lastUsed = modified
             return folder
         }
 
@@ -238,10 +249,10 @@ public struct Scanner: Sendable {
         return queue
     }()
 
-    static func readOffThePool(_ path: String) async -> [RawEntry]? {
+    static func readOffThePool(_ path: String) async -> Result<[RawEntry], DirectoryReader.Failure> {
         await withCheckedContinuation { continuation in
             ioQueue.addOperation {
-                continuation.resume(returning: try? DirectoryReader.read(path))
+                continuation.resume(returning: Result { () throws(DirectoryReader.Failure) in try DirectoryReader.read(path) })
             }
         }
     }

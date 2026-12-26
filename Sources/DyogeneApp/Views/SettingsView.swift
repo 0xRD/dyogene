@@ -32,14 +32,13 @@ struct SettingsView: View {
                 }
             }
             Section("Privacy") {
-                LabeledContent("Full Disk Access") {
+                LabeledContent("Protected folders") {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(model.fullDiskAccess ? "Allowed: every folder you can open is scanned."
-                             : "Not allowed: folders macOS protects (Mail, Messages, other apps' data) are skipped.")
+                        Text(accessStatus)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack {
-                            Button("Open Privacy Settings") { NSWorkspace.shared.open(FullDiskAccess.settingsURL) }
-                            Button("Check Again") { model.fullDiskAccess = FullDiskAccess.isGranted }
+                            AccessButton(title: accessAction, model: model)
+                            Button("Check Again") { model.refreshAccess() }
                         }
                     }
                 }
@@ -66,6 +65,21 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 560, height: 520)
+    }
+
+    private var accessStatus: String {
+        switch model.access {
+        case .full where model.canNarrowAccess:
+            "Full Disk Access: every folder is open to Dyogène. This version of macOS can allow a few folders instead."
+        case .full: "Full Disk Access: every folder you can open is scanned."
+        case .folders(let paths): "Allowed: \(paths.map { ($0 as NSString).lastPathComponent }.joined(separator: ", ")). The others are skipped."
+        case .none: "Not allowed: folders macOS protects (Mail, Messages, other apps' data) are skipped."
+        }
+    }
+
+    private var accessAction: String {
+        guard model.protection == .perFolder else { return "Open Privacy Settings" }
+        return model.access.isFull ? "Use Fewer Folders…" : "Choose Folders…"
     }
 
     private func addExclusion() {

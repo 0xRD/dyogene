@@ -101,11 +101,11 @@ let text = arguments.flags.contains("--text")
 switch arguments.command {
 case "report":
     let (tree, home, volume) = await loadTree(arguments)
-    print(Report.json(Report.full(tree: tree, volume: volume, fullDiskAccess: FullDiskAccess.isGranted, home: home, now: now)))
+    print(Report.json(Report.full(tree: tree, volume: volume, access: .current(), home: home, now: now)))
 
 case "summary":
     let (tree, _, volume) = await loadTree(arguments)
-    print(Report.json(Report.summary(of: tree, volume: volume, fullDiskAccess: FullDiskAccess.isGranted, now: now)))
+    print(Report.json(Report.summary(of: tree, volume: volume, access: .current(), now: now)))
 
 case "top":
     let (tree, _, _) = await loadTree(arguments)

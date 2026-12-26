@@ -51,7 +51,7 @@ import Testing
 
     @Test func reportIsValidJSON() throws {
         let tree = DemoTree.make(now: now)
-        let full = Report.full(tree: tree, volume: DemoTree.volume(for: tree), fullDiskAccess: true, home: DemoTree.home, now: now)
+        let full = Report.full(tree: tree, volume: DemoTree.volume(for: tree), access: .full, home: DemoTree.home, now: now)
         let data = Data(Report.json(full).utf8)
         let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         #expect(object?["suspects"] != nil)

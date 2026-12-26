@@ -25,3 +25,15 @@ D6. **Last used = newest of access and modification dates**, from the scan. Spot
 fresh (no dust without evidence).
 
 D7. **Secure erase is offered, honestly labelled best effort.** See SECURITY.md.
+
+D8. **Single folders instead of Full Disk Access, from macOS 27.3** (2026-12-26). 27.3 lets an
+app into one protected folder at a time (Files & Folders) and refuses the others at once, so
+D4 only applies to older systems: there, folders are still skipped before opening them.
+- `ProtectionModel.current` picks the behaviour from the system version; `DiskAccess` holds what
+  Dyogène may open. There is no public call for either: it opens and closes known places.
+  27.3 has no `TCC.db` at its old path, so the old probe always answered no.
+- `AccessAdvice` only names folders with weight: Trash, Mail, Messages, device backups, and at
+  most six app containers of 200 MB or more. Too broad a folder (`~/Library/Containers`) is
+  refused by System Settings.
+- Checked on 27.3.1: Full Disk Access is recognised, a scan with every protected folder refused
+  ends normally. Not checked: each suggested folder being accepted by System Settings.
